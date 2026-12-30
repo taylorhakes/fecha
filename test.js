@@ -26,6 +26,44 @@ testParse("leap year date", "2020-02-29", "YYYY-MM-DD", new Date(2020, 1, 29));
 // This is invalid because it's in the current timezone and can be validated
 testParse("29 on non leap year", "2019-02-29", "YYYY-MM-DD", null);
 
+["0000", "0001", "0099", "0100"].forEach(function(yearText) {
+  test("parse local year " + yearText, function() {
+    var date = fecha.parse(yearText + "-01-02", "YYYY-MM-DD");
+    assert.equal(date.getFullYear(), +yearText);
+    assert.equal(fecha.format(date, "YYYY-MM-DD"), yearText + "-01-02");
+  });
+  testParse(
+    "parse UTC year " + yearText,
+    yearText + "-01-02 +0000",
+    "YYYY-MM-DD ZZ",
+    new Date(yearText + "-01-02T00:00:00.000Z")
+  );
+});
+
+test("parse leap day in year zero", function() {
+  var date = fecha.parse("0000-02-29", "YYYY-MM-DD");
+  assert.equal(fecha.format(date, "YYYY-MM-DD"), "0000-02-29");
+});
+testParse("invalid leap day in year 99", "0099-02-29", "YYYY-MM-DD", null);
+testParse(
+  "parse UTC leap day in year zero",
+  "0000-02-29 +0000",
+  "YYYY-MM-DD ZZ",
+  new Date("0000-02-29T00:00:00.000Z")
+);
+testParse(
+  "positive offset crosses into previous year",
+  "0000-01-01 00:30:45.123 +01:00",
+  "YYYY-MM-DD HH:mm:ss.SSS Z",
+  new Date("-000001-12-31T23:30:45.123Z")
+);
+testParse(
+  "negative offset crosses into year 100",
+  "0099-12-31 23:30:45.123 -01:00",
+  "YYYY-MM-DD HH:mm:ss.SSS Z",
+  new Date("0100-01-01T00:30:45.123Z")
+);
+
 // A leap date on the wrong year would ideally catch this as wrong, but we can't validate other timezones
 testParse(
   "29 on non leap year with timzeone",

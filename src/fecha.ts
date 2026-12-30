@@ -449,12 +449,11 @@ function parse(
     dateInfo.hour = 0;
   }
 
-  let dateTZ: Date;
+  const dateTZ = new Date(0);
   if (dateInfo.timezoneOffset == null) {
-    dateTZ = new Date(
-      dateInfo.year,
-      dateInfo.month,
-      dateInfo.day,
+    // The Date constructor treats years 0-99 as 1900-1999; setters do not.
+    dateTZ.setFullYear(dateInfo.year, dateInfo.month, dateInfo.day);
+    dateTZ.setHours(
       dateInfo.hour,
       dateInfo.minute,
       dateInfo.second,
@@ -481,16 +480,12 @@ function parse(
       }
     }
   } else {
-    dateTZ = new Date(
-      Date.UTC(
-        dateInfo.year,
-        dateInfo.month,
-        dateInfo.day,
-        dateInfo.hour,
-        dateInfo.minute - dateInfo.timezoneOffset,
-        dateInfo.second,
-        dateInfo.millisecond
-      )
+    dateTZ.setUTCFullYear(dateInfo.year, dateInfo.month, dateInfo.day);
+    dateTZ.setUTCHours(
+      dateInfo.hour,
+      dateInfo.minute - dateInfo.timezoneOffset,
+      dateInfo.second,
+      dateInfo.millisecond
     );
 
     // We can't validate dates in another timezone unfortunately. Do a basic check instead
